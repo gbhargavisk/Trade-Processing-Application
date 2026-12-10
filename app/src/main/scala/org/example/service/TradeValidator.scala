@@ -29,3 +29,6 @@ object TradeValidator {
   }
 }
 //Important: Duplicate trade ID checking will be handled separately when we connect SQL Server. The database will help us prevent duplicate records.
+// We are using Either.
+//- Left represents validation failure and contains the error message.
+//- Right represents successful validation and contains the valid Trade.

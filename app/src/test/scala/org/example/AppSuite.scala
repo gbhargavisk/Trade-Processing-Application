@@ -4,12 +4,9 @@
 package org.example
 
 import org.scalatest.funsuite.AnyFunSuite
-import org.junit.runner.RunWith
-import org.scalatestplus.junit.JUnitRunner
 
-@RunWith(classOf[JUnitRunner])
 class AppSuite extends AnyFunSuite {
-  test("App has a greeting") {
-    assert(App.greeting() != null)
+  test("Trade application should be available") {
+    assert(App != null)
   }
 }

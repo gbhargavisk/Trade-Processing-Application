@@ -33,8 +33,9 @@ dependencies {
     // Need scala-xml at test runtime
     testRuntimeOnly libs.scala.xml.v2.v13
 
-    implementation "com.crankuptheamps:amps-client:5.3.5.0" //amps dependency
+    implementation "com.crankuptheamps:amps-client:5.3.5.0" //amps dependency  refresh gradle
     implementation "com.fasterxml.jackson.module:jackson-module-scala_2.13:2.21.9"//jackson dependency
+    implementation "com.microsoft.sqlserver:mssql-jdbc:13.6.2.jre11" //sql server jdbc driver dependency to connect scala with sqlserver
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
