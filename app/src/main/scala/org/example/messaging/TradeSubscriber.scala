@@ -50,7 +50,17 @@ object TradeSubscriber {
     }
   }
 }
-////Instead of just printing the incoming message, the subscriber should deserialize it, send it to TradeService, and publish the response.
+/*
+Output:  //Your duplicate trade handling is working correctly.
+Subscriber connected!
+Waiting for trades on topic: trade-input
+Incoming trade received:
+{"tradeId":"TRD10008","symbol":"GOOGL","quantity":50,"price":175.25,"side":"BUY","status":"NEW"}
+Trade processing response:
+TradeResponse(TRD10008,DUPLICATE,Trade ID already exists)
+Message published successfully!
+ */
+//Instead of just printing the incoming message, the subscriber should deserialize it, send it to TradeService, and publish the response.
 /*
 package org.example.messaging
 

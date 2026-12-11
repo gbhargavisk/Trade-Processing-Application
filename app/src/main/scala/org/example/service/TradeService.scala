@@ -1,5 +1,68 @@
 package org.example.service
 
+import java.sql.SQLException
+import org.example.model.{Trade, TradeResponse}
+import org.example.repository.TradeRepository
+
+object TradeService {
+
+  def processTrade(trade: Trade): TradeResponse = {
+
+    val validationResult = TradeValidator.validate(trade)
+
+    validationResult match {
+
+      case Right(validTrade) =>
+        try {
+          val result = TradeRepository.insertTrade(validTrade)
+
+          if (result == 1) {
+            TradeResponse(
+              trade.tradeId,
+              "SUCCESS",
+              "Trade inserted successfully"
+            )
+          } else {
+            TradeResponse(
+              trade.tradeId,
+              "FAILED",
+              "Trade insertion failed"
+            )
+          }
+
+        } catch {
+          case e: SQLException if
+            e.getErrorCode == 2627 || e.getErrorCode == 2601 =>
+
+            TradeResponse(
+              trade.tradeId,
+              "DUPLICATE",
+              "Trade ID already exists"
+            )
+
+          case e: SQLException =>
+            e.printStackTrace()
+
+            TradeResponse(
+              trade.tradeId,
+              "FAILED",
+              "Database error occurred"
+            )
+        }
+
+      case Left(errorMessage) =>
+        TradeResponse(
+          trade.tradeId,
+          "REJECTED",
+          errorMessage
+        )
+    }
+  }
+}
+
+/*
+package org.example.service
+
 import org.example.model.{Trade, TradeResponse}
 import org.example.repository.TradeRepository
 
@@ -36,7 +99,7 @@ object TradeService {
         )
     }
   }
-}
+}*/
 //We have three response statuses:
 //- SUCCESS – Trade inserted.
 //- REJECTED – Trade failed validation.

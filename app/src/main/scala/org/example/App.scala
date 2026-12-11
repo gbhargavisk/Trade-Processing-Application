@@ -11,7 +11,7 @@ object App {
   def main(args: Array[String]): Unit = {
 
     val trade = Trade(
-      "TRD10008",
+      "TRD100024",
       "GOOGL",
       50,
       175.25,
@@ -30,13 +30,15 @@ object App {
   }
 }
 /*
-Output:
+Output:  //We have completed the main end-to-end AMPS integration up to this point.
 Subscriber connected!
 Waiting for trades on topic: trade-input
+
 Incoming trade received:
 {"tradeId":"TRD10008","symbol":"GOOGL","quantity":50,"price":175.25,"side":"BUY","status":"NEW"}
 Trade processing response:
 TradeResponse(TRD10008,SUCCESS,Trade inserted successfully)
+
 Message published successfully!
  */
 /*package org.example
