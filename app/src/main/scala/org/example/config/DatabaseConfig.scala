@@ -2,7 +2,7 @@ package org.example.config
 
 import java.sql.{Connection, DriverManager}
 
-object DatabaseConfig {
+object DatabaseConfig {     //DatabaseConfig provides the SQL Server connection.
 
   private val url =
     "jdbc:sqlserver://localhost;instanceName=SQLEXPRESS;databaseName=TradeDB;encrypt=true;trustServerCertificate=true"

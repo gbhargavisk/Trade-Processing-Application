@@ -17,7 +17,7 @@ object TradeService {
           val result = TradeRepository.insertTrade(validTrade)
 
           if (result == 1) {
-            TradeResponse(
+            TradeResponse(                      //Creates a response containing the trade ID, status, and message.
               trade.tradeId,
               "SUCCESS",
               "Trade inserted successfully"
@@ -30,8 +30,8 @@ object TradeService {
             )
           }
 
-        } catch {
-          case e: SQLException if
+        } catch {                                          //Handles database errors so that an exception does not simply terminate the processing logic.
+          case e: SQLException if                          //Handle duplicate trade
             e.getErrorCode == 2627 || e.getErrorCode == 2601 =>
 
             TradeResponse(
@@ -50,7 +50,7 @@ object TradeService {
             )
         }
 
-      case Left(errorMessage) =>
+      case Left(errorMessage) =>             //Handle invalid trade - Creates a REJECTED response without attempting database insertion.
         TradeResponse(
           trade.tradeId,
           "REJECTED",
