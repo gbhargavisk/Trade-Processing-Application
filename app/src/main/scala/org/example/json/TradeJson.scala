@@ -20,9 +20,3 @@ object TradeJson {
 //1. fromJson() – JSON to Trade object. deserialization
 //2. toJson() – Trade object to JSON. serialization
 //3. responseToJson() – TradeResponse object to JSON. Converts our processing result into JSON before publishing it to the trade-responses topic.
-//- Input: JSON String.
-//- Output: Scala Trade object.
-//- readValue() reads JSON and creates the required object.
-//- classOf[Trade] tells Jackson which class to create.
-//Why do we need this?
-//Our application needs to publish processing results as JSON messages through AMPS later.
