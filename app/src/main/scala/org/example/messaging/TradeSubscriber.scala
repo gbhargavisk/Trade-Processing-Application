@@ -1,3 +1,244 @@
+
+package org.example.messaging
+
+import com.crankuptheamps.client.Client
+import org.example.json.TradeJson
+import org.example.service.TradeService
+import org.example.model.Trade
+
+import scala.collection.mutable.ArrayBuffer
+import java.util.concurrent.{Executors, TimeUnit}
+import scala.util.control.NonFatal
+
+object TradeSubscriber {
+
+  def main(args: Array[String]): Unit = {
+
+    val client = new Client("TradeProcessingSubscriber")
+
+    try {
+      client.connect("tcp://localhost:9007/amps/json")
+      client.logon()
+
+      println("Subscriber connected!")
+      println("Waiting for trades on topic: trade-input")
+
+      val stream = client.subscribe("trade-input")
+
+      val batchSize = 1000
+      val tradeBuffer = ArrayBuffer.empty[Trade]
+      val lock = new Object
+
+      TradePublisher.withPublisher { publish =>
+
+        def flushBatch(): Unit = lock.synchronized {
+          if (tradeBuffer.nonEmpty) {
+
+            val trades = tradeBuffer.toList
+            tradeBuffer.clear()
+
+            val responses = TradeService.processTradesBatch(trades)
+
+            responses.foreach { response =>
+              val responseJson =
+                TradeJson.responseToJson(response)
+
+              publish("trade-responses", responseJson)
+            }
+
+            println(s"Batch processed: ${trades.size} trades")
+          }
+        }
+
+        val scheduler =
+          Executors.newSingleThreadScheduledExecutor()
+
+        scheduler.scheduleAtFixedRate(
+          new Runnable {
+            override def run(): Unit = {
+              try {
+                flushBatch()
+              } catch {
+                case NonFatal(e) =>
+                  println("Scheduled batch processing error: " + e.getMessage)
+              }
+            }
+          },
+          2,
+          2,
+          TimeUnit.SECONDS
+        )
+
+        try {
+          stream.forEach { message =>
+
+            val trade = TradeJson.fromJson(message.getData)
+
+            val shouldFlush = lock.synchronized {
+              tradeBuffer += trade
+              tradeBuffer.size >= batchSize
+            }
+
+            if (shouldFlush) {
+              flushBatch()
+            }
+          }
+
+        } finally {
+          scheduler.shutdownNow()
+          flushBatch()
+          stream.close()
+        }
+      }
+
+    } finally {
+      client.close()
+    }
+  }
+}
+
+/*
+package org.example.messaging
+
+import com.crankuptheamps.client.Client
+import org.example.json.TradeJson
+import org.example.service.TradeService
+import org.example.model.Trade
+import scala.collection.mutable.ArrayBuffer
+
+object TradeSubscriber {
+  def main(args: Array[String]): Unit = {
+    val client = new Client("TradeProcessingSubscriber")
+
+    try {
+      client.connect("tcp://localhost:9007/amps/json")
+      client.logon()
+
+      println("Subscriber connected!")
+      println("Waiting for trades on topic: trade-input")
+
+      val stream = client.subscribe("trade-input")
+      val batchSize = 1000
+      val tradeBuffer = ArrayBuffer.empty[Trade]
+
+      TradePublisher.withPublisher { publish =>
+
+        def flushBatch(): Unit = {
+          if (tradeBuffer.nonEmpty) {
+            val trades = tradeBuffer.toList
+            tradeBuffer.clear()
+
+            val responses = TradeService.processTradesBatch(trades)
+
+            responses.foreach { response =>
+              val responseJson =
+                TradeJson.responseToJson(response)
+
+              publish("trade-responses", responseJson)
+            }
+
+            println(s"Batch processed: ${trades.size} trades")
+          }
+        }
+
+        try {
+          stream.forEach { message =>
+            val trade = TradeJson.fromJson(message.getData)
+            tradeBuffer += trade
+
+            if (tradeBuffer.size >= batchSize) {
+              flushBatch()
+            }
+          }
+        } finally {
+          flushBatch()
+          stream.close()
+        }
+      }
+
+    } finally {
+      client.close()
+    }
+  }
+}*/
+/*
+package org.example.messaging
+
+import com.crankuptheamps.client.Client
+import org.example.json.TradeJson
+import org.example.service.TradeService
+import org.example.model.Trade
+import scala.collection.mutable.ArrayBuffer
+
+object TradeSubscriber {
+
+  def main(args: Array[String]): Unit = {
+
+    val client = new Client("TradeProcessingSubscriber")
+
+    try {
+      client.connect("tcp://localhost:9007/amps/json")
+      client.logon()
+
+      println("Subscriber connected!")
+      println("Waiting for trades on topic: trade-input")
+
+      val stream = client.subscribe("trade-input")
+
+      val batchSize = 1000
+      val tradeBuffer = ArrayBuffer.empty[Trade]
+
+      def flushBatch(): Unit = {
+
+        if (tradeBuffer.nonEmpty) {
+
+          val trades = tradeBuffer.toList
+          tradeBuffer.clear()
+
+          val responses = TradeService.processTradesBatch(trades)
+
+          responses.foreach { response =>
+
+            val responseJson = TradeJson.responseToJson(response)
+
+            TradePublisher.publishMessage(
+              "trade-responses",
+              responseJson
+            )
+          }
+
+          println(s"Batch processed: ${trades.size} trades")
+        }
+      }
+
+      try {
+        stream.forEach(message => {
+
+          val trade = TradeJson.fromJson(message.getData)
+
+          tradeBuffer += trade
+
+          if (tradeBuffer.size >= batchSize) {
+            flushBatch()
+          }
+
+        })
+
+      } finally {
+        try {
+          flushBatch()
+        } finally {
+          stream.close()
+        }
+      }
+
+    } finally {
+      client.close()
+    }
+  }
+}
+ */
+/*
 package org.example.messaging
 
 import com.crankuptheamps.client.Client
@@ -50,6 +291,7 @@ object TradeSubscriber {
     }
   }
 }
+*/
 /*
 Output:  //Your duplicate trade handling is working correctly.
 Subscriber connected!

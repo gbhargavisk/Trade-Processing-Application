@@ -1,8 +1,9 @@
-
 package org.example.repository
 
-import org.example.config.DatabaseConfig //Imports the class that provides our SQL Server connection.
-import org.example.model.Trade          //Allows this repository to receive Trade objects.
+import org.example.config.DatabaseConfig
+import org.example.model.Trade
+
+import java.sql.SQLException
 import scala.util.Using                 //Using automatically closes resources such as database connections and prepared statements, even if an exception occurs.
 
 object TradeRepository {
@@ -11,12 +12,11 @@ object TradeRepository {
 
     val connection = DatabaseConfig.getConnection()
 
-    Using.resource(connection) { conn =>
+    Using.resource(connection) { conn =>         //It automatically closes the database connection when its block finishes.
 
-      val query =
-        "INSERT INTO Trades (tradeId, symbol, quantity, price, side, status) VALUES (?, ?, ?, ?, ?, ?)"
+      val query = "INSERT INTO Trades (tradeId, symbol, quantity, price, side, status) VALUES (?, ?, ?, ?, ?, ?)"
 
-      Using.resource(conn.prepareStatement(query)) { statement =>
+      Using.resource(conn.prepareStatement(query)) { statement =>       //- Creates a PreparedStatement and automatically closes when block finishes
 
         statement.setString(1, trade.tradeId)
         statement.setString(2, trade.symbol)
@@ -29,7 +29,54 @@ object TradeRepository {
       }
     }
   }
+  def insertTradesBatch(trades: List[Trade]): Array[Int] = {
+
+    val connection = DatabaseConfig.getConnection()
+
+    Using.resource(connection) { conn =>
+
+      conn.setAutoCommit(false)
+
+      val query =
+        "INSERT INTO Trades (tradeId, symbol, quantity, price, side, status) VALUES (?, ?, ?, ?, ?, ?)"
+
+      try {
+        Using.resource(conn.prepareStatement(query)) { statement =>
+
+          trades.foreach { trade =>
+
+            statement.setString(1, trade.tradeId)
+            statement.setString(2, trade.symbol)
+            statement.setInt(3, trade.quantity)
+            statement.setDouble(4, trade.price)
+            statement.setString(5, trade.side)
+            statement.setString(6, trade.status)
+
+            statement.addBatch()
+          }
+
+          val results = statement.executeBatch()
+
+          conn.commit()
+
+          results
+        }
+
+      } catch {
+        case e: SQLException =>
+          conn.rollback()
+          throw e
+      }
+    }
+  }
 }
+/*
+def insertTrade(trade: Trade): Unit = {
+  // Prepare SQL INSERT statement
+  // Set trade values
+  // Execute the insert
+}
+ */
 //JDBC's executeUpdate() returns the number of affected rows.
 //- 1 = One row inserted successfully.
 //- Otherwise = Insertion did not produce the expected result.
