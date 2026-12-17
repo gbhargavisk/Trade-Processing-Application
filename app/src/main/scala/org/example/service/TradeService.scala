@@ -3,7 +3,6 @@ package org.example.service
 import java.sql.SQLException
 import org.example.model.{Trade, TradeResponse}
 import org.example.repository.TradeRepository
-//import java.sql.BatchUpdateException
 
 object TradeService {
   def processTrade(trade: Trade): TradeResponse = {
@@ -56,45 +55,6 @@ object TradeService {
           "REJECTED",
           errorMessage
         )
-    }
-  }
-  def processTradesBatch(trades: List[Trade]): List[TradeResponse] = {
-
-    val validationResults = trades.map { trade =>
-      trade -> TradeValidator.validate(trade)
-    }
-
-    val validTrades = validationResults.collect {
-      case (_, Right(validTrade)) => validTrade
-    }
-
-    val invalidResponses = validationResults.collect {
-      case (trade, Left(errorMessage)) =>
-        TradeResponse(trade.tradeId, "REJECTED", errorMessage)
-    }
-
-    if (validTrades.isEmpty) {
-      invalidResponses
-    } else {
-      try {
-        val results = TradeRepository.insertTradesBatch(validTrades)
-
-        val successResponses = validTrades.zip(results).map {
-          case (trade, result) =>
-            if (result == 1 || result == java.sql.Statement.SUCCESS_NO_INFO) {
-              TradeResponse(trade.tradeId, "SUCCESS", "Trade inserted successfully")
-            } else {
-              TradeResponse(trade.tradeId, "FAILED", "Trade insertion failed")
-            }
-        }
-
-        successResponses ++ invalidResponses
-
-      } catch {
-        case _: SQLException =>
-          val databaseResponses = validTrades.map(processTrade)
-          databaseResponses ++ invalidResponses
-      }
     }
   }
 }

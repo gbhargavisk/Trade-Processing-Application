@@ -11,9 +11,10 @@ object App {
 
     // Create multiple trades
     val trades = List(
-      Trade("TRD10012", "GOOGL", 50, 175.25, "BUY", "NEW"),
-      Trade("TRD10013", "AAPL", 30, 190.50, "SELL", "NEW"),
-      Trade("TRD10014", "MSFT", 20, 420.75, "BUY", "NEW")
+      Trade("TRD10001", "GOOGL", 50, 175.25, "BUY", "NEW"),
+      Trade("TRD10002", "AAPL", 30, 190.50, "SELL", "NEW"),
+      Trade("TRD10003", "MSFT", 20, 420.75, "BUY", "NEW"),
+      Trade("TRD10004", "MSFT", 50, 480.75, "SELL", "NEW")
     )
 
     // Publish each trade to AMPS
@@ -28,9 +29,6 @@ object App {
     }
   }
 }
-
-
-
 
 
 //Previously, App.scala directly called TradeService.processTrade(). Now we want AMPS to receive the incoming trade first and let the subscriber process it.

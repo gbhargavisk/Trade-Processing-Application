@@ -14,7 +14,7 @@ object TradeRepository {
 
     Using.resource(connection) { conn =>         //It automatically closes the database connection when its block finishes.
 
-      val query = "INSERT INTO Trades (tradeId, symbol, quantity, price, side, status) VALUES (?, ?, ?, ?, ?, ?)"
+      val query = "INSERT INTO Trades1 (tradeId, symbol, quantity, price, side, status) VALUES (?, ?, ?, ?, ?, ?)"
 
       Using.resource(conn.prepareStatement(query)) { statement =>       //- Creates a PreparedStatement and automatically closes when block finishes
 
@@ -26,46 +26,6 @@ object TradeRepository {
         statement.setString(6, trade.status)
 
         statement.executeUpdate()      //Executes the INSERT statement in SQL Server. It returns the number of rows affected. If one row is inserted, it returns 1.
-      }
-    }
-  }
-  def insertTradesBatch(trades: List[Trade]): Array[Int] = {
-
-    val connection = DatabaseConfig.getConnection()
-
-    Using.resource(connection) { conn =>
-
-      conn.setAutoCommit(false)
-
-      val query =
-        "INSERT INTO Trades (tradeId, symbol, quantity, price, side, status) VALUES (?, ?, ?, ?, ?, ?)"
-
-      try {
-        Using.resource(conn.prepareStatement(query)) { statement =>
-
-          trades.foreach { trade =>
-
-            statement.setString(1, trade.tradeId)
-            statement.setString(2, trade.symbol)
-            statement.setInt(3, trade.quantity)
-            statement.setDouble(4, trade.price)
-            statement.setString(5, trade.side)
-            statement.setString(6, trade.status)
-
-            statement.addBatch()
-          }
-
-          val results = statement.executeBatch()
-
-          conn.commit()
-
-          results
-        }
-
-      } catch {
-        case e: SQLException =>
-          conn.rollback()
-          throw e
       }
     }
   }
